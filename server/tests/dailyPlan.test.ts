@@ -232,9 +232,9 @@ describe('daily plan api', () => {
 
     const followingWeek = await getJson<DailyPlanNext>(app, cookie, '/api/daily-plan/next?date=2026-12-21');
     expect(followingWeek.endgame?.challengeId).toBe(firstDay.endgame?.challengeId);
-    expect(await completeWeeklyEndgame(db, 'alice', DATE, firstDay.endgame!.challengeId, Date.now())).toBe(
-      true,
-    );
+    expect(
+      await completeWeeklyEndgame(db, 'alice', '2026-12-21', firstDay.endgame!.challengeId, Date.now()),
+    ).toBe(true);
     const restOfWeek = await getJson<DailyPlanNext>(app, cookie, '/api/daily-plan/next?date=2026-12-22');
     expect(restOfWeek.done).toBe(true);
     const afterCompletion = await getJson<DailyPlanNext>(app, cookie, '/api/daily-plan/next?date=2026-12-28');
@@ -247,6 +247,27 @@ describe('daily plan api', () => {
       sideToTrain: 'black',
       objective: 'draw',
     });
+  });
+
+  it('records the completion week from the plan date, not the UTC date of completion', async () => {
+    const { db } = await setup();
+    // Sunday 2026-12-20 in the user's plan; the completion instant is already Monday in UTC.
+    const planDate = '2026-12-20';
+    const completedAt = Date.UTC(2026, 11, 21, 3, 30);
+    await db.execute({
+      sql: `INSERT INTO daily_plan_weekly_endgame (user_id, challenge_id, week_key)
+            VALUES ('alice', 'weekly-1', '2026-12-14')`,
+    });
+    await db.execute({
+      sql: `INSERT INTO daily_plan_items (user_id, plan_date, position, kind, puzzle_id)
+            VALUES ('alice', ?, 0, 'endgame', 'weekly-1')`,
+      args: [planDate],
+    });
+
+    expect(await completeWeeklyEndgame(db, 'alice', planDate, 'weekly-1', completedAt)).toBe(true);
+    const state = await db.execute('SELECT week_key, completed_at FROM daily_plan_weekly_endgame');
+    expect(state.rows[0]?.week_key).toBe('2026-12-14');
+    expect(Number(state.rows[0]?.completed_at)).toBe(completedAt);
   });
 
   it('requires a session and validates the date', async () => {
