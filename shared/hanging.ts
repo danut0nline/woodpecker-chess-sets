@@ -16,6 +16,9 @@ export const HANG_POINTS: Record<HangingExerciseType, number> = {
   loosePieces: 1,
 };
 
+/** Wrong attempts allowed before the solution is revealed and the exercise is skipped. */
+export const HANG_WRONG_LIMIT = 3;
+
 /** Exercises cycle through this pattern, repeating. */
 export const HANG_PATTERN: HangingExerciseType[] = [
   'oneMoveBlunder',
@@ -71,6 +74,8 @@ export interface HangingExercise {
   fen: string;
   orientation: HangingColor;
   prompt: HangingPrompt;
+  /** Wrong attempts already recorded for this exercise. */
+  wrongAttempts: number;
 }
 
 export interface HangingTypeStats {
@@ -138,4 +143,10 @@ export interface HangingAnswerResult {
   run: HangingRun;
   /** Prefetched when the answer was correct, so the UI can advance instantly. */
   nextExercise?: HangingExercise;
+  /** Wrong attempts recorded for this exercise after this submission. */
+  wrongAttempts?: number;
+  /** True when this wrong answer reached the limit and the solution must be shown. */
+  reveal?: boolean;
+  /** The correct answer, included when the solution is revealed. */
+  answer?: HangingAnswer;
 }
