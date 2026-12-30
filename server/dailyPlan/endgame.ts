@@ -162,7 +162,7 @@ export async function completeWeeklyEndgame(
             SET completed_at = COALESCE(completed_at, ?),
                 week_key = CASE WHEN completed_at IS NULL THEN ? ELSE week_key END
             WHERE user_id = ? AND challenge_id = ?`,
-      args: [completedAt, weekKey(new Date(completedAt).toISOString().slice(0, 10)), userId, challengeId],
+      args: [completedAt, weekKey(planDate), userId, challengeId],
     });
     if (!state.rowsAffected) {
       await tx.rollback();
