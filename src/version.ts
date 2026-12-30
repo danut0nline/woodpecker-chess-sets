@@ -13,8 +13,3 @@ export const BUILD_DATE = typeof __BUILD_DATE__ === 'undefined' ? fallbackBuildD
 export const buildDate = BUILD_DATE;
 export const BUILD_TIME = BUILD_DATE;
 export const buildTime = BUILD_DATE;
-
-export const DEPLOYMENT_DATE = BUILD_DATE;
-export const deploymentDate = DEPLOYMENT_DATE;
-export const DEPLOYED_AT = BUILD_DATE;
-export const deployedAt = BUILD_DATE;

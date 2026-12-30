@@ -209,7 +209,7 @@ const renderFooter = (links: VNode, extra?: MaybeVNodes) =>
       extra ? h('div.mt-3', extra) : undefined,
       h('div.mt-3.small.text-center', [
         h('span', { attrs: { 'data-app-version': APP_VERSION } }, `Version ${APP_VERSION}`),
-        h('span.ms-2', { attrs: { 'data-deployment-date': BUILD_DATE } }, `Deployed ${BUILD_DATE}`),
+        h('span.ms-2', { attrs: { 'data-build-date': BUILD_DATE } }, `Built ${BUILD_DATE}`),
       ]),
     ]),
   );

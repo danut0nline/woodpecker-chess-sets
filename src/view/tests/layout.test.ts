@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { App } from '../../app';
 import type { Me } from '../../auth';
 import { endpoints, homeEndpoints } from '../../endpoints';
+import { BUILD_DATE } from '../../version';
 import { breadcrumbs } from '../breadcrumbs';
 import layout from '../layout';
 import { url } from '../util';
@@ -31,6 +32,12 @@ describe('layout navigation', () => {
 
   afterEach(() => {
     redraw(h('div'));
+  });
+
+  it('labels the footer date as the build date', () => {
+    redraw(layout(app(), h('div#content', 'content')));
+
+    expect(document.querySelector('footer [data-build-date]')?.textContent).toBe(`Built ${BUILD_DATE}`);
   });
 
   it('groups daily and calculation links in the training dropdown', () => {
